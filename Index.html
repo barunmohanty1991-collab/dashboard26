@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WSAVA Educational Dashboard</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Prop-Types (Required by Recharts UMD) -->
+    <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+    <!-- Recharts -->
+    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons (React version) -->
+    <script src="https://unpkg.com/lucide-react"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Prevent layout shift during icon load */
+        .icon-placeholder { display: inline-block; width: 20px; height: 20px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Safe access to Recharts components from global scope
+        const { 
+            BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+            Cell, PieChart, Pie, Legend 
+        } = window.Recharts || {};
+
+        // Helper to render Lucide icons in UMD environment using LucideReact
+        const Icon = ({ name, color, size = 20, className = "" }) => {
+            // Check for window.lucideReact which is the global for the CDN script
+            const LucideIcon = window.LucideReact ? window.LucideReact[name] : null;
+            
+            if (!LucideIcon) {
+                return <span className="icon-placeholder" style={{ width: size, height: size }}></span>;
+            }
+            
+            return <LucideIcon color={color} size={size} className={className} strokeWidth={2} />;
+        };
+
+        const Dashboard = () => {
+            if (!window.Recharts) {
+                return <div className="p-8 text-center">Loading charting libraries...</div>;
+            }
+
+            const generalStats = [
+                { label: 'Total Learners', value: '6,367' },
+                { label: 'Engagement Rate', value: '43.46%' },
+                { label: 'Total Revenue', value: '$190,786' },
+            ];
+
+            const fullGeoData = [
+                { name: 'United States', count: 779 }, { name: 'United Kingdom', count: 660 }, { name: 'Canada', count: 540 },
+                { name: 'Brazil', count: 235 }, { name: 'India', count: 214 }, { name: 'Mexico', count: 206 },
+                { name: 'Spain', count: 174 }, { name: 'China', count: 160 }, { name: 'Chile', count: 159 },
+                { name: 'Australia', count: 152 }, { name: 'Colombia', count: 149 }, { name: 'Portugal', count: 123 },
+                { name: 'Philippines', count: 122 }, { name: 'Egypt', count: 122 }, { name: 'Indonesia', count: 118 },
+                { name: 'Thailand', count: 107 }, { name: 'South Africa', count: 91 }, { name: 'Poland', count: 87 },
+                { name: 'New Zealand', count: 86 }, { name: 'Argentina', count: 85 }, { name: 'Pakistan', count: 70 },
+                { name: 'Belgium', count: 64 }, { name: 'Ecuador', count: 62 }, { name: 'Netherlands', count: 62 },
+                { name: 'Costa Rica', count: 58 }, { name: 'Russia', count: 56 }, { name: 'France', count: 55 },
+                { name: 'Germany', count: 54 }, { name: 'Ireland', count: 54 }, { name: 'Turkey', count: 50 },
+                { name: 'Ukraine', count: 49 }, { name: 'Malaysia', count: 48 }, { name: 'Vietnam', count: 47 },
+                { name: 'Peru', count: 43 }, { name: 'Sri Lanka', count: 37 }, { name: 'Romania', count: 35 },
+                { name: 'Greece', count: 34 }, { name: 'Taiwan', count: 34 }, { name: 'Nepal', count: 34 },
+                { name: 'Finland', count: 32 }, { name: 'Italy', count: 31 }, { name: 'Czech Republic', count: 28 },
+                { name: 'United Arab Emirates', count: 23 }, { name: 'Kenya', count: 22 }, { name: 'Venezuela', count: 22 },
+                { name: 'Bulgaria', count: 21 }, { name: 'Switzerland', count: 20 }, { name: 'Slovakia', count: 20 },
+                { name: 'Israel', count: 19 }, { name: 'Nigeria', count: 19 }, { name: 'Japan', count: 17 },
+                { name: 'Norway', count: 16 }, { name: 'Iran', count: 15 }, { name: 'Uruguay', count: 15 },
+                { name: 'Korea, South', count: 14 }, { name: 'Bolivia', count: 14 }, { name: 'Sweden', count: 14 },
+                { name: 'Lithuania', count: 14 }, { name: 'Paraguay', count: 14 }, { name: 'Sudan', count: 11 },
+                { name: 'Namibia', count: 11 }, { name: 'Slovenia', count: 11 }, { name: 'Austria', count: 11 },
+                { name: 'Singapore', count: 10 }, { name: 'Saudi Arabia', count: 10 }, { name: 'Bangladesh', count: 10 },
+                { name: 'Rwanda', count: 10 }, { name: 'Croatia', count: 9 }, { name: 'Guatemala', count: 9 },
+                { name: 'Belarus', count: 9 }, { name: 'Estonia', count: 9 }, { name: 'Nicaragua', count: 8 },
+                { name: 'Albania', count: 8 }, { name: 'Morocco', count: 7 }, { name: 'Cyprus', count: 7 },
+                { name: 'Latvia', count: 7 }, { name: 'Moldova', count: 7 }, { name: 'Myanmar (Burma)', count: 7 },
+                { name: 'Tanzania', count: 7 }, { name: 'Ethiopia', count: 6 }, { name: 'Denmark', count: 6 },
+                { name: 'Hungary', count: 5 }, { name: 'Georgia', count: 5 }, { name: 'Zimbabwe', count: 5 },
+                { name: 'Panama', count: 5 }, { name: 'Lebanon', count: 5 }, { name: 'Trinidad and Tobago', count: 5 },
+                { name: 'Serbia', count: 4 }, { name: 'Malawi', count: 4 }, { name: 'Ghana', count: 4 },
+                { name: 'North Macedonia', count: 4 }, { name: 'Botswana', count: 4 }, { name: 'Algeria', count: 4 },
+                { name: 'Andorra', count: 3 }, { name: 'Kazakhstan', count: 3 }, { name: 'Dominican Republic', count: 3 },
+                { name: 'Qatar', count: 3 }, { name: 'Honduras', count: 3 }, { name: 'Iceland', count: 3 },
+                { name: 'El Salvador', count: 3 }, { name: 'Iraq', count: 2 }, { name: 'Fiji', count: 2 },
+                { name: 'Oman', count: 2 }, { name: 'Zambia', count: 2 }, { name: 'Mongolia', count: 2 },
+                { name: 'Senegal', count: 2 }, { name: 'Cambodia', count: 2 }, { name: 'Malta', count: 2 },
+                { name: 'Grenada', count: 2 }, { name: 'Afghanistan', count: 2 }, { name: 'Armenia', count: 2 },
+                { name: 'Mozambique', count: 1 }, { name: 'Barbados', count: 1 }, { name: 'Lesotho', count: 1 },
+                { name: 'Uganda', count: 1 }, { name: 'Mauritius', count: 1 }, { name: 'Antigua and Barbuda', count: 1 },
+                { name: 'Tonga', count: 1 }, { name: 'Bosnia and Herzegovina', count: 1 }, { name: 'Brunei', count: 1 },
+                { name: 'Montenegro', count: 1 }, { name: 'Turkmenistan', count: 1 }, { name: 'Yemen', count: 1 },
+                { name: 'Cuba', count: 1 }, { name: 'Azerbaijan', count: 1 }, { name: 'Saint Kitts and Nevis', count: 1 },
+                { name: 'Democratic Republic of the Congo', count: 1 }, { name: 'Burundi', count: 1 },
+                { name: 'Kosovo', count: 1 }, { name: 'Angola', count: 1 }, { name: 'Jordan', count: 1 }
+            ];
+
+            const revenueLeaderboard = [
+                { name: 'WSAVA Certificate in Pain Management - Module II', revenue: 77817.6 },
+                { name: 'WSAVA Certificate in Pain Management - Module III', revenue: 55440 },
+                { name: 'WSAVA Certificate in Pain Management - Module I', revenue: 43675.2 },
+                { name: 'Certificado WSAVA en Manejo del Dolor - Módulo III', revenue: 2592 },
+                { name: 'Certificado WSAVA en Manejo del Dolor - Módulo II', revenue: 2016 },
+                { name: 'Nutrition Masterclass', revenue: 1490 },
+                { name: 'Certificado WSAVA en Manejo del Dolor - Módulo I', revenue: 1396.8 },
+                { name: 'WSAVA 疼痛管理证书 - 模块一', revenue: 1252.8 },
+                { name: 'WSAVA Certificate in Professional Development and Personal Well-being', revenue: 896 },
+                { name: 'Essentials of Canine and Feline Gastroenterology', revenue: 800 },
+            ];
+
+            const accessLeaderboard = [
+                { name: 'WSAVA Certificate in Pain Management - Module I', count: 1388 },
+                { name: 'WSAVA Certificate in Pain Management - Module II', count: 753 },
+                { name: 'Feline Triaditis – A True Diagnostic and Therapeutic Challenge', count: 554 },
+                { name: '5 biochemistry abnormalities you should never ignore - Bill Saxon', count: 538 },
+                { name: 'A Case-Based Approach to Nutritional Management - Part 1', count: 527 },
+                { name: 'What is new in the 2024 WSAVA Vaccination Guidelines?', count: 495 },
+                { name: 'Interpreting radiography - Why can’t my patient breathe', count: 485 },
+                { name: '5 hematology abnormalities you should never ignore', count: 469 },
+                { name: 'Approach to the diagnosis of acute pancreatitis in dogs', count: 450 },
+                { name: 'Feline CKD and co-morbidities: simple answers', count: 396 },
+            ];
+
+            const fullCodeData = [
+                { code: 'ZOETIS100', count: 475 }, { code: 'PURINA100', count: 360 }, { code: 'WCRIO100', count: 102 },
+                { code: 'WR5090', count: 66 }, { code: 'WR5051', count: 51 }, { code: 'WR5114', count: 46 },
+                { code: 'WR5025', count: 30 }, { code: 'WR5038', count: 29 }, { code: 'IFT100', count: 26 },
+                { code: 'WR5099', count: 20 }, { code: 'WR5076', count: 20 }, { code: 'WR5017', count: 19 },
+                { code: 'WR5014', count: 16 }, { code: 'WR5102', count: 16 }, { code: 'WR5069', count: 11 },
+                { code: 'WR5049', count: 10 }, { code: 'WR5101', count: 9 }, { code: 'SPEAKER100', count: 8 },
+                { code: 'WR5029', count: 8 }, { code: 'WR5027', count: 7 }, { code: 'WR5039', count: 6 },
+                { code: 'WR5005', count: 6 }, { code: 'WR5107', count: 5 }, { code: 'WR5045', count: 4 },
+                { code: 'WR5092', count: 4 }, { code: 'WR5044', count: 4 }, { code: 'WR5052', count: 3 },
+                { code: 'WR5087', count: 3 }, { code: 'TEAM100', count: 3 }, { code: 'WR5104', count: 2 },
+                { code: 'WR5033', count: 2 }, { code: 'WR5077', count: 2 }, { code: 'WR5022', count: 2 },
+                { code: 'WR5108', count: 2 }, { code: 'WR5111', count: 2 }, { code: 'WR5056', count: 1 },
+                { code: 'WR5105', count: 1 }, { code: 'WR5097', count: 1 }, { code: 'WR5008', count: 1 },
+                { code: 'WR5046', count: 1 }, { code: 'WR5071', count: 1 }, { code: 'AldoC100', count: 1 },
+                { code: 'WR5012', count: 1 }, { code: 'WR5048', count: 1 }
+            ];
+
+            const top10GeoData = fullGeoData.slice(0, 10);
+
+            return (
+                <div className="min-h-screen p-4 md:p-8">
+                    <div className="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-900">WSAVA Educational Dashboard</h1>
+                            <p className="text-slate-500 text-sm">Global performance and revenue metrics overview.</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <button className="bg-[#EF3D67] text-white px-4 py-2 rounded-none text-sm font-medium shadow-sm hover:bg-[#d4355a] transition-colors">
+                                Export Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="max-w-7xl mx-auto space-y-6">
+                        {/* KPI Cards */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {generalStats.map((stat, idx) => (
+                                <div key={idx} className="bg-[#03257E] p-6 rounded-none shadow-md transform transition-all hover:-translate-y-1">
+                                    <h3 className="text-white/80 text-xs font-medium uppercase tracking-wider">{stat.label}</h3>
+                                    <p className="text-3xl font-bold mt-2 text-white">{stat.value}</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* SECTION 2: Geographic Analysis (3:1 Ratio) */}
+                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                            <div className="lg:col-span-3 bg-white p-6 rounded-none border border-slate-200 shadow-sm">
+                                <h2 className="text-md font-bold flex items-center gap-2 uppercase tracking-tight mb-6">
+                                    <Icon name="Globe" color="#EF3D67" />
+                                    Geographic Reach: Top 10 Countries
+                                </h2>
+                                <div className="h-[400px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={top10GeoData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                                            <CartesianGrid strokeDasharray="0" vertical={false} stroke="#f1f5f9" />
+                                            <XAxis dataKey="name" tick={{fontSize: 10, fill: '#64748b'}} axisLine={false} tickLine={false} />
+                                            <YAxis tick={{fontSize: 10, fill: '#64748b'}} axisLine={false} tickLine={false} />
+                                            <Tooltip cursor={{fill: '#f8fafc'}} contentStyle={{borderRadius: '0', border: '1px solid #e2e8f0'}} />
+                                            <Bar dataKey="count" fill="#EF3D67" barSize={50} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-1 bg-white border border-slate-200 shadow-sm flex flex-col h-[488px]">
+                                <div className="p-4 border-b border-slate-100 bg-slate-50/50">
+                                    <h2 className="text-xs font-bold uppercase tracking-tight">Country Breakdown</h2>
+                                </div>
+                                <div className="overflow-y-auto flex-1 custom-scrollbar">
+                                    <table className="w-full text-left text-[11px] border-collapse">
+                                        <thead className="sticky top-0 bg-white shadow-sm z-10">
+                                            <tr className="text-slate-400 font-semibold border-b border-slate-100 uppercase">
+                                                <th className="px-4 py-2 font-bold">Country</th>
+                                                <th className="px-4 py-2 text-right">Count</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-50">
+                                            {fullGeoData.map((item, idx) => (
+                                                <tr key={idx} className="hover:bg-slate-50 transition-colors">
+                                                    <td className="px-4 py-2 text-slate-700">{item.name}</td>
+                                                    <td className="px-4 py-2 text-right font-semibold text-[#EF3D67]">{item.count}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* SECTION 3: Content & Code Utilization (3:1 Ratio) */}
+                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+                            <div className="lg:col-span-3 space-y-6">
+                                <div className="bg-white rounded-none border border-slate-200 shadow-sm overflow-hidden">
+                                    <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
+                                        <Icon name="Award" color="#EF3D67" size={18} />
+                                        <h2 className="font-bold uppercase text-xs tracking-tight">Revenue Leaders (Top 10)</h2>
+                                    </div>
+                                    <table className="w-full text-left border-collapse">
+                                        <thead className="text-[10px] uppercase text-slate-400 font-semibold border-b border-slate-100">
+                                            <tr>
+                                                <th className="px-6 py-3">Content Module</th>
+                                                <th className="px-6 py-3 text-right">Revenue (USD)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-50">
+                                            {revenueLeaderboard.map((item, idx) => (
+                                                <tr key={idx} className="hover:bg-slate-50 transition-colors">
+                                                    <td className="px-6 py-3 text-xs font-medium text-slate-700">{item.name}</td>
+                                                    <td className="px-6 py-3 text-xs text-right font-bold text-[#EF3D67]">
+                                                        ${item.revenue.toLocaleString(undefined, { minimumFractionDigits: 1 })}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div className="bg-white rounded-none border border-slate-200 shadow-sm overflow-hidden">
+                                    <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
+                                        <Icon name="Users" color="#EF3D67" size={18} />
+                                        <h2 className="font-bold uppercase text-xs tracking-tight">Most Accessed Content (Top 10)</h2>
+                                    </div>
+                                    <table className="w-full text-left border-collapse">
+                                        <thead className="text-[10px] uppercase text-slate-400 font-semibold border-b border-slate-100">
+                                            <tr>
+                                                <th className="px-6 py-3">Content Module</th>
+                                                <th className="px-6 py-3 text-right">Learners</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-50">
+                                            {accessLeaderboard.map((item, idx) => (
+                                                <tr key={idx} className="hover:bg-slate-50 transition-colors">
+                                                    <td className="px-6 py-3 text-xs font-medium text-slate-700">{item.name}</td>
+                                                    <td className="px-6 py-3 text-xs text-right font-bold text-[#EF3D67]">{item.count.toLocaleString()}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-1 bg-white border border-slate-200 shadow-sm flex flex-col h-[855px]">
+                                <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
+                                    <Icon name="Tag" color="#EF3D67" size={16} />
+                                    <h2 className="text-xs font-bold uppercase tracking-tight">Code Utilization</h2>
+                                </div>
+                                <div className="overflow-y-auto flex-1 custom-scrollbar">
+                                    <table className="w-full text-left text-[11px] border-collapse">
+                                        <thead className="sticky top-0 bg-white shadow-sm border-b border-slate-100 z-10">
+                                            <tr className="text-slate-400 font-semibold uppercase">
+                                                <th className="px-4 py-2">Promo Code</th>
+                                                <th className="px-4 py-2 text-right">Usage</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-50">
+                                            {fullCodeData.map((item, idx) => (
+                                                <tr key={idx} className="hover:bg-slate-50 transition-colors">
+                                                    <td className="px-4 py-2 font-mono text-slate-600">{item.code}</td>
+                                                    <td className="px-4 py-2 text-right font-semibold text-[#EF3D67]">{item.count}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer className="max-w-7xl mx-auto mt-12 mb-8 text-center text-slate-400 text-[10px]">
+                        <p>&copy; 2025 WSAVA Internal Analytics Dashboard. All rights reserved.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        // Render the application
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+            const root = ReactDOM.createRoot(rootElement);
+            root.render(<Dashboard />);
+        }
+    </script>
+</body>
+</html>
